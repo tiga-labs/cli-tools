@@ -81,7 +81,7 @@ KEYS — vendor API keys for every command, stored in ~/.config/tiga/config.json
   tiga keys set <vendor> <key>
   tiga keys rm <vendor>
     enrich vendors   findymail, prospeo, apollo, lusha, seamless, dropcontact, hunter,
-                     datagma, leadiq, renidly, zerobounce, openai
+                     datagma, leadiq, fsome, renidly, zerobounce, openai
     signals vendors  openai, linkdapi
     Environment variables such as OPENAI_API_KEY override the file.
 

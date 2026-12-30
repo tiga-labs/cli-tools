@@ -75,7 +75,7 @@ func runCLI(ctx context.Context, args []string, stdin io.Reader, stdout, stderr 
 		return cliflags.RunKeys(cliflags.KeysSpec{
 			Tool:    "tiga",
 			Vendors: mergeVendors(enrich.Vendors, signals.Vendors),
-			VendorHelp: `  Enrich waterfall: findymail, prospeo, apollo, lusha, seamless, dropcontact, hunter, datagma, leadiq
+			VendorHelp: `  Enrich waterfall: findymail, prospeo, apollo, lusha, seamless, dropcontact, hunter, datagma, leadiq, fsome
   Enrich features:  renidly, zerobounce, openai
   Signals:          openai (gpt signals, name cleaning), linkdapi (LinkedIn data)`,
 		}, args[1:], stdin, stdout, stderr)

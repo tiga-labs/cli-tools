@@ -1,6 +1,6 @@
 ---
 name: enrich-cli
-description: "Run standalone waterfall contact enrichment from the command line using the `tiga enrich` command. Use for enriching CSV files of contacts or looking up a single person across 9 data vendors (Findymail, Prospeo, Apollo, Lusha, Seamless, Dropcontact, Hunter, Datagma, LeadIQ), resolving LinkedIn or Sales Navigator URNs via Renidly, verifying emails with ZeroBounce, finding mobile phone numbers, cleaning messy person/company names with OpenAI, researching company LinkedIn URLs/domains, and managing vendor API keys (`tiga keys`). Trigger for requests such as 'enrich this CSV', 'find email/phone for this contact with enrich', 'run waterfall enrichment on a file', 'resolve Sales Nav URNs and find emails', or 'configure enrich API keys'."
+description: "Run standalone waterfall contact enrichment from the command line using the `tiga enrich` command. Use for enriching CSV files of contacts or looking up a single person across 10 data vendors (Findymail, Prospeo, Apollo, Lusha, Seamless, Dropcontact, Hunter, Datagma, LeadIQ, FSOME), resolving LinkedIn or Sales Navigator URNs via Renidly, verifying emails with ZeroBounce, finding mobile phone numbers, cleaning messy person/company names with OpenAI, researching company LinkedIn URLs/domains, and managing vendor API keys (`tiga keys`). Trigger for requests such as 'enrich this CSV', 'find email/phone for this contact with enrich', 'run waterfall enrichment on a file', 'resolve Sales Nav URNs and find emails', or 'configure enrich API keys'."
 ---
 
 # Enrich CLI Skill
@@ -45,6 +45,7 @@ When `--vendors` is not passed, `enrich` automatically runs every waterfall vend
 | 7 | `hunter` | Yes (score ≥ 50 / valid) | No | No | First + Last + Domain/Company |
 | 8 | `datagma` | Yes (`VALID` status) | No | Yes | First + Last + Company/Domain |
 | 9 | `leadiq` | Yes | No | Yes | First + Last + Company/Domain |
+| 10 | `fsome` | Yes | Yes (mobile preferred) | Yes | LinkedIn URL, or First + Last + Domain, or Email |
 
 ### Feature vendors (pre/post-processing)
 
@@ -73,7 +74,7 @@ When `--vendors` is not passed, `enrich` automatically runs every waterfall vend
 
 ## Workflow 1: Manage Vendor API Keys (`tiga keys`)
 
-Keys are stored in `~/.config/tiga/config.json` (with `0600` permissions). Environment variables (`FINDYMAIL_API_KEY`, `PROSPEO_API_KEY`, `APOLLO_API_KEY`, `LUSHA_API_KEY`, `SEAMLESS_API_KEY`, `DROPCONTACT_API_KEY`, `HUNTER_API_KEY`, `DATAGMA_API_KEY`, `LEADIQ_API_KEY`, `RENIDLY_API_KEY`, `ZEROBOUNCE_API_KEY`, `OPENAI_API_KEY`) automatically take precedence over the config file.
+Keys are stored in `~/.config/tiga/config.json` (with `0600` permissions). Environment variables (`FINDYMAIL_API_KEY`, `PROSPEO_API_KEY`, `APOLLO_API_KEY`, `LUSHA_API_KEY`, `SEAMLESS_API_KEY`, `DROPCONTACT_API_KEY`, `HUNTER_API_KEY`, `DATAGMA_API_KEY`, `LEADIQ_API_KEY`, `FSOME_API_KEY`, `RENIDLY_API_KEY`, `ZEROBOUNCE_API_KEY`, `OPENAI_API_KEY`) automatically take precedence over the config file.
 
 1. **Audit configured keys** (safe—keys are masked):
    ```bash

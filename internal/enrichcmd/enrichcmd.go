@@ -51,7 +51,7 @@ Commands:
   csv         Run parallel waterfall enrichment against a CSV of contacts
 
 Supported Waterfall Vendors (in default execution order):
-  findymail, prospeo, apollo, lusha, seamless, dropcontact, hunter, datagma, leadiq
+  findymail, prospeo, apollo, lusha, seamless, dropcontact, hunter, datagma, leadiq, fsome
 
 Supported Feature Vendors:
   renidly     (LinkedIn URN / handle & company profile resolution)

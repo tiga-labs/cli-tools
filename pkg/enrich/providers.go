@@ -1299,3 +1299,84 @@ func LeadIQFindByNameAndCompany(ctx context.Context, apiKey string, row *Contact
 	}
 	return nil
 }
+
+// ============================================================================
+// 10. FSOME
+// ============================================================================
+
+type fsomeContactResponse struct {
+	Found       bool   `json:"found"`
+	Email       string `json:"email"`
+	Mobile      string `json:"mobile"`
+	WorkMobile  string `json:"work_mobile"`
+	WorkPhone   string `json:"work_phone"`
+	LinkedInURL string `json:"linkedin_url"`
+}
+
+// FsomeEnrichContact looks a person up by LinkedIn URL, by full name and domain, or by email, in that order.
+// One lookup returns the email, phone and LinkedIn URL; no match costs nothing.
+func FsomeEnrichContact(ctx context.Context, apiKey string, row *ContactRecord) error {
+	if ctx == nil || row == nil {
+		return errors.New("nil args to FsomeEnrichContact")
+	}
+	body := map[string]any{"allow_empty": true}
+	domain := hostFromContact(row)
+	switch {
+	case strings.TrimSpace(row.PersonLinkedIn) != "":
+		body["linkedin_url"] = strings.TrimSpace(row.PersonLinkedIn)
+	case strings.TrimSpace(row.FirstName) != "" && strings.TrimSpace(row.LastName) != "" && domain != "":
+		body["name"] = strings.TrimSpace(row.FirstName) + " " + strings.TrimSpace(row.LastName)
+		body["domain"] = domain
+	case strings.TrimSpace(row.Email) != "":
+		body["email"] = strings.TrimSpace(row.Email)
+	default:
+		return skipf("no LinkedIn URL, full name with domain, or email for FsomeEnrichContact")
+	}
+
+	resp, err := httpx.Client().R().
+		SetContext(ctx).
+		SetAuthToken(apiKey).
+		SetHeader("Content-Type", "application/json").
+		SetHeader("X-FSOME-Client", "tiga").
+		SetBody(body).
+		Post("https://fsome.com/api/v2/contacts/enrich")
+	if err != nil {
+		return err
+	}
+	if resp.StatusCode() < 200 || resp.StatusCode() >= 300 {
+		var problem struct {
+			Detail string `json:"detail"`
+		}
+		_ = json.Unmarshal(resp.Body(), &problem)
+		if problem.Detail != "" {
+			return fmt.Errorf("fsome status %d: %s", resp.StatusCode(), truncateRunes(problem.Detail, 200))
+		}
+		return fmt.Errorf("fsome non-2xx status %d", resp.StatusCode())
+	}
+
+	var res fsomeContactResponse
+	if err := json.Unmarshal(resp.Body(), &res); err != nil {
+		return fmt.Errorf("fsome: failed to parse response: %w", err)
+	}
+	if !res.Found {
+		return nil
+	}
+	if row.Email == "" && strings.TrimSpace(res.Email) != "" {
+		row.Email = strings.TrimSpace(res.Email)
+		row.EmailSource = VendorFsome
+	}
+	if row.Phone == "" {
+		for _, phone := range []string{res.Mobile, res.WorkMobile, res.WorkPhone} {
+			if phone = strings.TrimSpace(phone); phone != "" {
+				row.Phone = phone
+				row.PhoneSource = VendorFsome
+				break
+			}
+		}
+	}
+	if row.PersonLinkedIn == "" && strings.TrimSpace(res.LinkedInURL) != "" {
+		row.PersonLinkedIn = strings.TrimSpace(res.LinkedInURL)
+		row.PersonLinkedInSource = VendorFsome
+	}
+	return nil
+}

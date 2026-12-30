@@ -16,6 +16,7 @@ const (
 	VendorHunter      = "hunter"
 	VendorDatagma     = "datagma"
 	VendorLeadIQ      = "leadiq"
+	VendorFsome       = "fsome"
 
 	VendorRenidly    = "renidly"
 	VendorZeroBounce = "zerobounce"
@@ -33,9 +34,10 @@ var DefaultWaterfallOrder = []string{
 	VendorHunter,
 	VendorDatagma,
 	VendorLeadIQ,
+	VendorFsome,
 }
 
-// AllSupportedVendors includes all 9 waterfall providers plus the 3 feature providers.
+// AllSupportedVendors includes all 10 waterfall providers plus the 3 feature providers.
 var AllSupportedVendors = []string{
 	VendorFindymail,
 	VendorProspeo,
@@ -46,6 +48,7 @@ var AllSupportedVendors = []string{
 	VendorHunter,
 	VendorDatagma,
 	VendorLeadIQ,
+	VendorFsome,
 	VendorRenidly,
 	VendorZeroBounce,
 	VendorOpenAI,

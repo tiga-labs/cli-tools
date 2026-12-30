@@ -933,3 +933,61 @@ func TestResolveWaterfallVendorsNilConfigHonorsEnv(t *testing.T) {
 		t.Fatalf("got %v, %v", got, err)
 	}
 }
+
+func TestFsomeFillsEmailPhoneAndLinkedInInOneCall(t *testing.T) {
+	calls := 0
+	httpx.Transport = roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		calls++
+		if req.URL.String() != "https://fsome.com/api/v2/contacts/enrich" || req.Header.Get("Authorization") != "Bearer fs-key" {
+			t.Errorf("unexpected request %s", req.URL)
+		}
+		var body map[string]any
+		if err := json.NewDecoder(req.Body).Decode(&body); err != nil {
+			t.Fatal(err)
+		}
+		if body["name"] != "Jane Doe" || body["domain"] != "acme.com" || body["allow_empty"] != true || len(body) != 3 {
+			t.Errorf("unexpected body %v", body)
+		}
+		return jsonHTTPResponse(200, map[string]any{
+			"found": true, "email": "jane@acme.com", "mobile": "", "work_mobile": "+1 512 555 0143",
+			"work_phone": "+1 512 555 0100", "linkedin_url": "linkedin.com/in/janedoe",
+		}), nil
+	})
+	defer func() { httpx.Transport = nil }()
+
+	opts := enrich.DefaultRunOptions()
+	opts.NeedEmail, opts.NeedPhone, opts.NeedLinkedIn = true, true, true
+	row := enrich.ContactRecord{FirstName: "Jane", LastName: "Doe", Domain: "acme.com"}
+	cfg := enrich.NewConfig(map[string]string{enrich.VendorFsome: "fs-key"})
+	if err := enrich.EnrichContact(context.Background(), cfg, opts, &row); err != nil {
+		t.Fatal(err)
+	}
+	if calls != 1 {
+		t.Fatalf("expected 1 call, got %d", calls)
+	}
+	if row.Email != "jane@acme.com" || row.EmailSource != enrich.VendorFsome || row.Phone != "+1 512 555 0143" ||
+		row.PhoneSource != enrich.VendorFsome || row.PersonLinkedIn != "https://www.linkedin.com/in/janedoe" {
+		t.Fatalf("unexpected row %+v", row)
+	}
+}
+
+func TestFsomeNoMatchAndErrors(t *testing.T) {
+	defer func() { httpx.Transport = nil }()
+	cfg := enrich.NewConfig(map[string]string{enrich.VendorFsome: "fs-key"})
+	for _, tc := range []struct {
+		code   int
+		body   any
+		status string
+		err    string
+	}{
+		{200, map[string]any{"found": false}, "not_found", ""},
+		{401, map[string]any{"detail": "The API key is not valid."}, "error", "fsome status 401: The API key is not valid."},
+	} {
+		httpx.Transport = roundTripFunc(func(*http.Request) (*http.Response, error) { return jsonHTTPResponse(tc.code, tc.body), nil })
+		row := enrich.ContactRecord{FirstName: "Jane", LastName: "Doe", Domain: "acme.com"}
+		_ = enrich.EnrichContact(context.Background(), cfg, enrich.DefaultRunOptions(), &row)
+		if row.Status != tc.status || !strings.Contains(row.Error, tc.err) || row.Email != "" {
+			t.Errorf("HTTP %d: got status %q, error %q", tc.code, row.Status, row.Error)
+		}
+	}
+}

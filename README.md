@@ -4,7 +4,7 @@
 
 | Command | What it does |
 |---|---|
-| [`tiga enrich`](#enrich) | Finds work emails, LinkedIn profiles and phone numbers for contacts, across 9 data vendors |
+| [`tiga enrich`](#enrich) | Finds work emails, LinkedIn profiles and phone numbers for contacts, across 10 data vendors |
 | [`tiga signals`](#signals) | Runs AI research signals on contacts and accounts: funding, hiring, new roles, executive hires, LinkedIn posts |
 | [`tiga salesnav-list-import`](#salesnav-list-import) | Imports a Sales Navigator lead list or saved search from your own logged-in Chrome into a CSV |
 | [`tiga keys`](#api-keys-and-configuration) | Manages the vendor API keys for both, in one key file (`~/.config/tiga/config.json`) |
@@ -63,7 +63,7 @@ Run it again after upgrading `tiga` to update the skills. `tiga skills list` sho
 You give `tiga enrich` a person or a CSV of contacts. It asks your data vendors, such as Findymail, Prospeo and Apollo, one at a time. It stops as soon as it has what you asked for, so later vendors are not called and you spend credits only on what you need. Each found value records which vendor supplied it.
 
 - Works on one contact (`tiga enrich person`) or a whole CSV (`tiga enrich csv`). The CSV keeps all your original columns and row order.
-- Supports 9 contact-data vendors, plus email verification (ZeroBounce), LinkedIn URN resolution (Renidly) and AI name cleanup (OpenAI).
+- Supports 10 contact-data vendors, plus email verification (ZeroBounce), LinkedIn URN resolution (Renidly) and AI name cleanup (OpenAI).
 - A single binary for macOS and Linux, with nothing else to install.
 
 ### Quick start
@@ -130,6 +130,7 @@ The output keeps every original column and row, in the same order, and adds enri
 | 7 | `hunter` | ✓ | | |
 | 8 | `datagma` | ✓ | | ✓ |
 | 9 | `leadiq` | ✓ | | ✓ |
+| 10 | `fsome` | ✓ | ✓ | ✓ |
 
 Feature vendors add extra steps:
 
@@ -228,6 +229,7 @@ Environment variables override the config file, which is handy for CI:
 | Hunter | `HUNTER_API_KEY` |
 | Datagma | `DATAGMA_API_KEY` |
 | LeadIQ | `LEADIQ_API_KEY` |
+| FSOME | `FSOME_API_KEY` |
 | Renidly | `RENIDLY_API_KEY` |
 | ZeroBounce | `ZEROBOUNCE_API_KEY` |
 | OpenAI | `OPENAI_API_KEY` |
