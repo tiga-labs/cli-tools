@@ -22,6 +22,7 @@ var Vendors = []keystore.Vendor{
 	{Name: VendorHunter, Category: "waterfall", EnvVars: []string{"HUNTER_API_KEY", "HUNTER_KEY"}},
 	{Name: VendorDatagma, Category: "waterfall", EnvVars: []string{"DATAGMA_API_KEY", "DATAGMA_KEY"}},
 	{Name: VendorLeadIQ, Category: "waterfall", EnvVars: []string{"LEADIQ_API_KEY", "LEAD_IQ_KEY", "LEADIQ_KEY"}},
+	{Name: VendorFsome, Category: "waterfall", EnvVars: []string{"FSOME_API_KEY", "FSOME_KEY"}},
 	{Name: VendorRenidly, Category: "feature", EnvVars: []string{"RENIDLY_API_KEY", "RENIDLY_KEY"}},
 	{Name: VendorZeroBounce, Category: "feature", EnvVars: []string{"ZEROBOUNCE_API_KEY", "ZERO_BOUNCE", "ZEROBOUNCE_KEY"}},
 	{Name: VendorOpenAI, Category: "feature", EnvVars: []string{"OPENAI_API_KEY", "OPENAI_KEY"}},
@@ -47,7 +48,7 @@ func NormalizeVendorName(name string) (string, error) {
 	return NewConfig(nil).NormalizeVendor(name)
 }
 
-// IsWaterfallVendor reports whether a vendor is one of the 9 contact waterfall vendors.
+// IsWaterfallVendor reports whether a vendor is one of the 10 contact waterfall vendors.
 func IsWaterfallVendor(vendor string) bool {
 	for _, w := range DefaultWaterfallOrder {
 		if w == vendor {

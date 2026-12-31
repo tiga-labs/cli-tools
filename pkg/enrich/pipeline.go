@@ -201,6 +201,12 @@ func EnrichContact(ctx context.Context, cfg *Config, opts RunOptions, row *Conta
 					record(LeadIQFindByNameAndCompany(ctx, apiKey, row))
 					need = evaluateNeedState(ctx, cfg, opts, row, verifiedCache)
 				}
+
+			case VendorFsome:
+				if need.StillNeedEmail || need.StillNeedPhone || need.StillNeedLI {
+					record(FsomeEnrichContact(ctx, apiKey, row))
+					need = evaluateNeedState(ctx, cfg, opts, row, verifiedCache)
+				}
 			}
 
 			if !need.ShouldContinue {
